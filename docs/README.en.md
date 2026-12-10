@@ -1,6 +1,6 @@
 # PuMail
 
-Latest version: **1.1.13** (2026-12-10).
+Latest version: **1.2.3** (2026-12-10).
 Avoids blocking local reverse DNS lookups when sending mail or saving sent copies.
 Includes the previous installer, attachment, message link and notification fixes.
 

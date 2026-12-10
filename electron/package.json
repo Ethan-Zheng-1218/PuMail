@@ -1,6 +1,6 @@
 {
   "name": "pumail",
-  "version": "1.1.13",
+  "version": "1.2.3",
   "private": true,
   "description": "PuMail desktop shell",
   "main": "main.js",
@@ -49,7 +49,7 @@
     "win": {
       "icon": "../packaging/assets/cat.ico",
       "target": "nsis",
-      "signAndEditExecutable": false
+      "signAndEditExecutable": true
     },
     "nsis": {
       "oneClick": false,

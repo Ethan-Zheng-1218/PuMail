@@ -2045,7 +2045,7 @@ def fetch_cid_images(conn, uid, parts, html):
 
 
 # ---------- IMAP / SMTP ----------
-IMAP_CLIENT_ID = '("name" "PuMail" "version" "1.1.13" "vendor" "PuMail" "support-email" "pumail@localhost")'
+IMAP_CLIENT_ID = '("name" "PuMail" "version" "1.2.3" "vendor" "PuMail" "support-email" "pumail@localhost")'
 
 
 # ---------- 网络代理：自动跟随系统代理，用户不用管 ----------
