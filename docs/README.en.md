@@ -1,7 +1,8 @@
 # PuMail
 
-Latest version: **1.1.12**, with the Windows installer repackaged on 2026-11-25.
-Includes installer startup, reply focus and unread notification fixes.
+Latest version: **1.1.13** (2026-12-10).
+Avoids blocking local reverse DNS lookups when sending mail or saving sent copies.
+Includes the previous installer, attachment, message link and notification fixes.
 
 A local desktop email client for QQ Mail, 163, Gmail, Outlook, iCloud and custom IMAP/SMTP providers.
 

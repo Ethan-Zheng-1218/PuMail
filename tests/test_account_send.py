@@ -111,6 +111,7 @@ class AccountSendTests(unittest.TestCase):
                     patch.object(server, 'smtp_send') as smtp, \
                     patch.object(server, 'db_folder_label', return_value='Sent'), \
                     patch.object(server, 'imap_open', side_effect=slow_imap), \
+                patch.object(server.socket, 'getfqdn', side_effect=AssertionError('blocking reverse DNS')), \
                     patch.object(server, 'save_sent_copy_background', side_effect=tracked_save):
             try:
                 import time
@@ -208,6 +209,34 @@ class AccountSendTests(unittest.TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIn('SMTP rejected', response.get_json()['error'])
         imap.assert_not_called()
+
+    def test_smtp_send_does_not_wait_for_local_reverse_dns(self):
+        for starttls in (False, True):
+            with self.subTest(starttls=starttls):
+                acc = dict(self._account(), starttls=int(starttls), smtp_port=587 if starttls else 465)
+                msg = server.build_msg(acc, ['you@example.com'], 'Test', 'Hello')
+                smtp_class = server._ProxySMTP if starttls else server._ProxySMTPSSL
+                original_init = smtp_class.__init__
+                clients = []
+
+                def create_client(*args, **kwargs):
+                    client = smtp_class.__new__(smtp_class)
+                    original_init(client, *args, **kwargs)
+                    clients.append(client)
+                    return client
+
+                factory = '_ProxySMTP' if starttls else '_ProxySMTPSSL'
+                with patch.object(smtp_class, 'connect', return_value=(220, b'ready')), \
+                        patch.object(smtp_class, 'ehlo'), \
+                        patch.object(smtp_class, 'starttls'), \
+                        patch.object(smtp_class, 'login'), \
+                        patch.object(smtp_class, 'send_message', return_value={}), \
+                        patch.object(smtp_class, 'quit'), \
+                        patch.object(server.socket, 'getfqdn', side_effect=AssertionError('blocking reverse DNS')), \
+                        patch.object(server, factory, side_effect=create_client):
+                    server.smtp_send(acc, ['you@example.com'], msg)
+                self.assertEqual(len(clients), 1)
+                self.assertEqual(clients[0].local_hostname, '[127.0.0.1]')
 
     def test_pending_sent_snapshot_cannot_be_moved_before_reconciliation(self):
         acc = self._account()

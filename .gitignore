@@ -28,6 +28,8 @@ electron/dist/
 *.dmg
 *.AppImage
 PuMail-build/
+release-*/
+.diagnostics/
 pumai历代版本/
 
 # ===== 日志与调试 =====

@@ -2045,7 +2045,7 @@ def fetch_cid_images(conn, uid, parts, html):
 
 
 # ---------- IMAP / SMTP ----------
-IMAP_CLIENT_ID = '("name" "PuMail" "version" "1.1.11" "vendor" "PuMail" "support-email" "pumail@localhost")'
+IMAP_CLIENT_ID = '("name" "PuMail" "version" "1.1.13" "vendor" "PuMail" "support-email" "pumail@localhost")'
 
 
 # ---------- 网络代理：自动跟随系统代理，用户不用管 ----------
@@ -2778,10 +2778,13 @@ def smtp_send(acc, to_addrs, msg):
     for kind, h, p in attempts:
         smtp = None
         try:
+            # A desktop PC usually has no public FQDN. smtplib's automatic
+            # reverse DNS lookup can stall for seconds outside socket timeouts;
+            # use its standard address-literal fallback directly for EHLO.
             if kind == 'ssl':
-                smtp = _ProxySMTPSSL(h, p, timeout=CONNECT_TIMEOUT)
+                smtp = _ProxySMTPSSL(h, p, timeout=CONNECT_TIMEOUT, local_hostname='[127.0.0.1]')
             else:
-                smtp = _ProxySMTP(h, p, timeout=CONNECT_TIMEOUT)
+                smtp = _ProxySMTP(h, p, timeout=CONNECT_TIMEOUT, local_hostname='[127.0.0.1]')
             smtp.ehlo()
             if kind == 'starttls':
                 smtp.starttls()
@@ -5640,7 +5643,7 @@ def save_sent_copy_background(acc, msg, data, local_copy=None):
 
 def save_local_sent(acc, msg, d):
     sent_id = db_folder_label(acc['id'], '已发送') or 'Sent'
-    uid = 'local-' + make_msgid().strip('<>')
+    uid = 'local-' + make_msgid(domain='pumail.local').strip('<>')
     upsert_headers(acc, sent_id, [{
         'uid': uid, 'subject': d.get('subject') or '(无主题)',
         'from': acc.get('name') or acc.get('email') or '',
